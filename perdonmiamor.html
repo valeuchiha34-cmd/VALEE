@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PERDÓNAME MI CHITITO — Rocket Love</title>
+<style>
+  :root{
+    --bg1:#050914;
+    --bg2:#0f1a2b;
+    --neon-blue:#1fb4ff;
+    --neon-orange:#ff8a33;
+    --accent:#ff6b81;
+    --glass: rgba(255,255,255,0.04);
+    --text:#f6f8fb;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial;}
+  body{margin:0;min-height:100vh;background: radial-gradient(circle at 20% 10%, rgba(31,180,255,0.06), transparent 8%),
+        linear-gradient(180deg,var(--bg1),var(--bg2));
+        color:var(--text);display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden}
+  .wrap{width:100%;max-width:1100px}
+  header{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--neon-blue),var(--neon-orange));display:flex;align-items:center;justify-content:center;font-weight:800;color:#071428;box-shadow:0 10px 30px rgba(31,180,255,0.08)}
+  h1{margin:0;font-size:22px;color:var(--neon-blue);letter-spacing:0.4px}
+  p.lead{margin:0;color:rgba(246,248,251,0.7)}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:16px;padding:18px;box-shadow:0 18px 50px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
+  .hero{padding:10px 6px;min-height:360px;position:relative;z-index:2}
+  .big-msg{font-size:20px;margin-bottom:6px}
+  .heart{font-size:44px;vertical-align:middle;color:var(--accent);transition:transform .25s}
+  .small{color:rgba(246,248,251,0.7);margin-bottom:10px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  button{background:linear-gradient(90deg,var(--neon-blue),var(--neon-orange));color:#071428;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(31,180,255,0.08)}
+  button.secondary{background:transparent;border:2px solid rgba(255,255,255,0.06);color:var(--neon-blue);box-shadow:none}
+  #messageArea{display:none;margin-top:14px}
+  .message-box{background:var(--glass);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+  .message-box h2{margin:0;color:var(--neon-orange)}
+  .message-box p{margin-top:8px;white-space:pre-line;line-height:1.4;color:rgba(246,248,251,0.95)}
+  .side{padding:8px}
+  .frame{border-radius:12px;overflow:hidden;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:10px}
+  .carousel{height:260px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#071428, #09203a);border-radius:8px;position:relative}
+  .carousel img{max-width:100%;max-height:240px;object-fit:cover;border-radius:6px}
+  footer{margin-top:12px;color:rgba(246,248,251,0.6);font-size:13px;text-align:center}
+  /* Floating layer (cars, flowers, hearts) */
+  .float-layer{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .float-item{position:absolute;will-change:transform;opacity:0.95}
+  /* small helpers */
+  .accept-area{display:flex;justify-content:center;margin-top:12px}
+  .accept-btn{background:var(--accent);color:white;padding:10px 14px;border-radius:12px;border:0;font-weight:800;cursor:pointer;transform-origin:center;transition:transform .25s}
+  /* final overlay */
+  .final-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.7);display:flex;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:opacity .28s}
+  .final-card{background:linear-gradient(180deg,#081223,#0b1830);padding:22px;border-radius:14px;border:1px solid rgba(255,255,255,0.04);text-align:center;max-width:520px}
+  .final-card h3{color:var(--neon-blue);margin:0 0 10px}
+  .final-card p{color:rgba(246,248,251,0.95)}
+  /* responsive */
+  @media (max-width:920px){.grid{grid-template-columns:1fr;}.side{order:2}.hero{order:1}}
+  /* subtle arena glow */
+  .arena-glow{position:absolute;left:-20%;right:-20%;top:-30%;height:60%;background:radial-gradient(ellipse at center, rgba(31,180,255,0.06), transparent 20%), radial-gradient(ellipse at right, rgba(255,138,51,0.03), transparent 15%);filter:blur(40px);z-index:0;pointer-events:none}
+  /* small pulse for accept */
+  .pulse{animation:pulse 1s infinite;}
+  @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+  <!-- floating elements container -->
+  <div class="float-layer" id="floatLayer"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="logo">RL</div>
+      <div>
+        <h1>PERDONAME MI AMOOOOOR PORFAVORRRRRRR</h1>
+        <p class="lead">perdon mi patapimsito yo te amo.</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="arena-glow"></div>
+
+      <div class="grid">
+        <div class="hero">
+          <div class="big-msg">Para: <strong>Mi pingonsito enojado</strong> <span class="heart" id="heart">❤️</span></div>
+          <div class="small">Presiona <strong>Revelar mensaje</strong> para escuchar la canción y leer mi mensaje.</div>
+
+          <div class="actions">
+            <button id="revealBtn">Revelar mensaje</button>
+            <button class="secondary" id="toggleLayerBtn">Mostrar/ocultar elementos</button>
+            <button class="secondary" id="confettiBtn">Lanzar confetti</button>
+          </div>
+
+          <div id="messageArea">
+            <div class="message-box">
+              <h2>PERDÓNAME MI CHITITO </h2>
+              <p id="mainText">
+Perdóname mucho mi amor por ser así y tratarte así :( yo no quiero mi amor, disculpame, lo hago de joda y así, y sé que está mal :((.
+A veces no sé, quiero que también pienses en mí cuando te enojas, porque me dices cosas hirientes miau miaumiau.
+Perdón por joderte la vidita, mi amor bello lo chento.
+ya no molestaré así, te lo prometo mi amoooor.
+Quizás algunas veces se me vaya de casualidad, pero soy una patapimsita berrinchuda :(.
+Perdóname mi amor, te daré un regalito mejor, ya verás :c 💖
+              </p>
+            </div>
+
+            <div class="accept-area">
+              <button class="accept-btn" id="acceptBtn">acepta mis disculpas o te cae plomo💖</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="frame">
+            <div class="carousel" id="carousel">
+              <!-- placeholder image; s -->
+              <img id="carouselImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'><rect width='100%' height='100%' fill='%2308132a'/><text x='50%' y='50%' fill='%231fb4ff' font-family='Arial' font-size='22' text-anchor='middle' dy='.3em'>Agrega tus fotos aquí (reemplaza esta imagen)</text></svg>" alt="fotos">
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;justify-content:center">
+              <input id="fileInput" type="file" accept="image/*" style="display:none" multiple>
+              <button class="secondary" id="addPhotosBtn">Agregar fotos</button>
+              <button class="secondary" id="resetPhotosBtn">Restablecer</button>
+            </div>
+          </div>
+        </aside>
+      </div> <!-- grid -->
+    </div> <!-- card -->
+
+    <footer>Guarda este archivo y coloca <strong>Evangeline.mp3</strong> en la misma carpeta.</footer>
+  </div> <!-- wrap -->
+
+  <!-- audio -->
+  <audio id="music" loop preload="auto">
+    <source src="Evangeline.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <!-- final overlay -->
+  <div class="final-overlay" id="finalOverlay">
+    <div class="final-card" role="dialog" aria-modal="true">
+      <h3>lo sabia care pingaaaaaa te amooooooo</h3>
+      <p>TE AMO MI AMORRRRR MUCHAS GRACIASSSSSSSSSS, AHORA SI PRENDE LIVE DSJJFDJF</p>
+      <div style="margin-top:12px"><button id="closeFinal" style="background:var(--neon-blue);border:0;padding:8px 12px;border-radius:8px;font-weight:800;cursor:pointer;color:#071428">Cerrar</button></div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999"></canvas>
+
+<script>
+/* ---------- assets as inline SVG shapes (non-copyright, stylized cars/flowers/hearts) ---------- */
+const CAR_SVG = `
+  <svg width="120" height="60" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gcar" x1="0" x2="1"><stop offset="0" stop-color="#1fb4ff"/><stop offset="1" stop-color="#0b7fbf"/></linearGradient>
+      <linearGradient id="gcar2" x1="0" x2="1"><stop offset="0" stop-color="#ff8a33"/><stop offset="1" stop-color="#ff5d00"/></linearGradient>
+    </defs>
+    <g transform="translate(4,6)">
+      <rect x="0" y="22" width="112" height="18" rx="6" fill="rgba(0,0,0,0.35)"/>
+      <path d="M8 22 L24 8 H72 L96 22 Z" fill="url(#gcar)"/>
+      <circle cx="26" cy="44" r="6" fill="#0b1220"/>
+      <circle cx="86" cy="44" r="6" fill="#0b1220"/>
+      <circle cx="26" cy="44" r="3" fill="#9fbadf"/>
+      <circle cx="86" cy="44" r="3" fill="#9fbadf"/>
+      <rect x="66" y="10" width="20" height="8" rx="2" fill="url(#gcar2)" opacity="0.9"/>
+    </g>
+  </svg>`;
+
+const CHIBI_CAR = CAR_SVG; // reuse same stylized car
+
+const FLOWER_SVG = `
+  <svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="4" fill="#ffdd57"/>
+    <g fill="#ff8aa0">
+      <ellipse cx="24" cy="10" rx="6" ry="10" transform="rotate(0 24 24)"/>
+      <ellipse cx="38" cy="24" rx="6" ry="10" transform="rotate(90 24 24)"/>
+      <ellipse cx="24" cy="38" rx="6" ry="10" transform="rotate(180 24 24)"/>
+      <ellipse cx="10" cy="24" rx="6" ry="10" transform="rotate(270 24 24)"/>
+    </g>
+  </svg>`;
+
+const HEART_SVG = `
+  <svg width="40" height="40" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#ff6b81" d="M12 21s-7-4.35-9-7.12C0.7 10.83 3.09 6 7.5 6c2.04 0 3.33 1.1 4.5 2.23C13.17 7.1 14.46 6 16.5 6 20.91 6 23.3 10.83 21 13.88 19 16.65 12 21 12 21z"/>
+  </svg>`;
+
+/* ---------- floating items generation ---------- */
+const floatLayer = document.getElementById('floatLayer');
+let floatingEnabled = true;
+
+function spawnFloating(kind, opts = {}) {
+  const el = document.createElement('div');
+  el.className = 'float-item';
+  // choose svg
+  let svg = '';
+  if (kind === 'car') svg = CAR_SVG;
+  if (kind === 'flower') svg = FLOWER_SVG;
+  if (kind === 'heart') svg = HEART_SVG;
+  // set initial size
+  const scale = opts.scale ?? (kind === 'car' ? (0.6 + Math.random()*0.6) : (0.4 + Math.random()*0.6));
+  el.innerHTML = svg;
+  el.style.width = (120 * scale) + 'px';
+  el.style.pointerEvents = 'none';
+  // initial position - random within screen
+  const x = Math.random() * (window.innerWidth * 0.9);
+  const y = Math.random() * (window.innerHeight * 0.7);
+  el.dataset.baseX = x;
+  el.dataset.baseY = y;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  // speed and amplitude
+  el.dataset.amp = 12 + Math.random() * 30;
+  el.dataset.speed = 0.002 + Math.random() * 0.004;
+  el.dataset.phase = Math.random() * 1000;
+  // rotation direction
+  el.dataset.rot = (Math.random() > 0.5 ? 1 : -1) * (5 + Math.random()*20);
+  // z-order by size
+  el.style.zIndex = Math.round(100 + scale*100);
+  floatLayer.appendChild(el);
+  return el;
+}
+
+// spawn initial elements
+const initialCars = 5;
+const initialFlowers = 8;
+const initialHearts = 6;
+for (let i=0;i<initialCars;i++) spawnFloating('car',{scale:0.5 + Math.random()*0.6});
+for (let i=0;i<initialFlowers;i++) spawnFloating('flower',{scale:0.25 + Math.random()*0.6});
+for (let i=0;i<initialHearts;i++) spawnFloating('heart',{scale:0.2 + Math.random()*0.5});
+
+/* float animation loop */
+let floatT = 0;
+function animateFloating(){
+  floatT += 1;
+  const items = document.querySelectorAll('.float-item');
+  items.forEach((it, idx)=>{
+    if(!floatingEnabled) return;
+    const amp = parseFloat(it.dataset.amp);
+    const speed = parseFloat(it.dataset.speed);
+    const phase = parseFloat(it.dataset.phase);
+    const bx = parseFloat(it.dataset.baseX);
+    const by = parseFloat(it.dataset.baseY);
+    const dx = Math.sin((floatT*speed)+phase) * amp;
+    const dy = Math.cos((floatT*speed*1.2)+phase) * (amp*0.5);
+    it.style.transform = `translate(${dx}px, ${dy}px) rotate(${(floatT*0.02)%360 * (it.dataset.rot/20)}deg)`;
+    // gentle opacity pulse
+    const op = 0.7 + 0.3 * Math.sin((floatT*speed)+phase);
+    it.style.opacity = op;
+  });
+  requestAnimationFrame(animateFloating);
+}
+requestAnimationFrame(animateFloating);
+
+/* toggle floating */
+document.getElementById('toggleLayerBtn').addEventListener('click', ()=>{
+  floatingEnabled = !floatingEnabled;
+  document.getElementById('toggleLayerBtn').textContent = floatingEnabled ? 'Ocultar elementos' : 'Mostrar elementos';
+});
+
+/* ---------- music + reveal logic ---------- */
+const music = document.getElementById('music');
+const revealBtn = document.getElementById('revealBtn');
+const messageArea = document.getElementById('messageArea');
+const heart = document.getElementById('heart');
+
+revealBtn.addEventListener('click', async () => {
+  if (messageArea.style.display === 'block') {
+    messageArea.style.display = 'none';
+    heart.style.transform = 'scale(1)';
+    music.pause();
+  } else {
+    messageArea.style.display = 'block';
+    heart.style.transform = 'scale(1.2)';
+    // try play music (will work because user clicked)
+    try { await music.play(); } catch(e) { console.warn('Autoplay blocked', e); }
+  }
+});
+
+/* ---------- simple carousel with uploaded images ---------- */
+const fileInput = document.getElementById('fileInput');
+const addPhotosBtn = document.getElementById('addPhotosBtn');
+const resetPhotosBtn = document.getElementById('resetPhotosBtn');
+const carouselImg = document.getElementById('carouselImg');
+let uploadedImages = [];
+let carouselIndex = 0;
+
+addPhotosBtn.addEventListener('click', ()=> fileInput.click());
+fileInput.addEventListener('change', (ev)=>{
+  const files = Array.from(ev.target.files).slice(0,8);
+  uploadedImages = [];
+  if(files.length === 0) return;
+  files.forEach((f)=>{
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedImages.push(e.target.result);
+      if(uploadedImages.length === 1) {
+        carouselIndex = 0;
+        carouselImg.src = uploadedImages[0];
+      }
+    };
+    reader.readAsDataURL(f);
+  });
+});
+resetPhotosBtn.addEventListener('click', ()=>{
+  uploadedImages = [];
+  carouselImg.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'><rect width='100%' height='100%' fill='%2308132a'/><text x='50%' y='50%' fill='%231fb4ff' font-family='Arial' font-size='22' text-anchor='middle' dy='.3em'>Agrega tus fotos aquí</text></svg>";
+});
+
+/* allow click on carousel to cycle */
+document.getElementById('carousel').addEventListener('click', ()=>{
+  if(uploadedImages.length > 0){
+    carouselIndex = (carouselIndex + 1) % uploadedImages.length;
+    carouselImg.src = uploadedImages[carouselIndex];
+  }
+});
+
+/* ---------- accept button behavior (final overlay + hearts + confetti) ---------- */
+const acceptBtn = document.getElementById('acceptBtn');
+const finalOverlay = document.getElementById('finalOverlay');
+const closeFinal = document.getElementById('closeFinal');
+
+acceptBtn.addEventListener('click', ()=>{
+  // small pulse animation
+  acceptBtn.classList.add('pulse');
+  setTimeout(()=>acceptBtn.classList.remove('pulse'), 1200);
+
+  // show overlay
+  finalOverlay.style.opacity = '1';
+  finalOverlay.style.pointerEvents = 'auto';
+
+  // launch confetti + heart rain
+  launchConfettiGlobal();
+  launchHeartShower();
+});
+
+closeFinal.addEventListener('click', ()=>{
+  finalOverlay.style.opacity = '0';
+  finalOverlay.style.pointerEvents = 'none';
+});
+
+/* ---------- confetti implementation (canvas) ---------- */
+const confettiCanvas = document.getElementById('confettiCanvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+function resizeConfetti(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+resizeConfetti(); window.addEventListener('resize', resizeConfetti);
+
+function launchConfettiGlobal(){
+  const pieces = [];
+  for (let i=0;i<220;i++){
+    pieces.push({
+      x: Math.random()*confettiCanvas.width,
+      y: Math.random()*-confettiCanvas.height,
+      vx: (Math.random()-0.5)*6,
+      vy: 2 + Math.random()*6,
+      size: 6 + Math.random()*10,
+      rot: Math.random()*360,
+      vrot: (Math.random()-0.5)*6,
+      color: ['#1fb4ff','#ff8a33','#ff6b81','#a0eaff'][Math.floor(Math.random()*4)]
+    });
+  }
+  let t=0;
+  function loop(){
+    confettiCtx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    for(const p of pieces){
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      confettiCtx.save();
+      confettiCtx.translate(p.x,p.y);
+      confettiCtx.rotate(p.rot * Math.PI/180);
+      confettiCtx.fillStyle = p.color;
+      confettiCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      confettiCtx.restore();
+      if(p.y > confettiCanvas.height + 20) p.y = -20;
+    }
+    t++;
+    if(t < 260) requestAnimationFrame(loop); else confettiCtx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- heart shower (floating hearts from top) ---------- */
+function launchHeartShower(){
+  const count = 30;
+  for (let i=0;i<count;i++){
+    const node = document.createElement('div');
+    node.style.position = 'fixed';
+    node.style.left = (20 + Math.random()*(window.innerWidth-40)) + 'px';
+    node.style.top = '-40px';
+    node.style.pointerEvents = 'none';
+    node.style.zIndex = 2000;
+    node.innerHTML = HEART_SVG;
+    const s = 0.8 + Math.random()*0.8;
+    node.style.transform = `scale(${s})`;
+    document.body.appendChild(node);
+    const duration = 2500 + Math.random()*1800;
+    // animate downwards with a sideways drift and fade
+    const start = performance.now();
+    function frame(now){
+      const elapsed = now - start;
+      const t = elapsed / duration;
+      if (t >= 1){
+        node.remove();
+        return;
+      }
+      node.style.top = (-40 + (window.innerHeight + 80)*t) + 'px';
+      node.style.left = (parseFloat(node.style.left) + Math.sin(t*10)*20) + 'px';
+      node.style.opacity = (1 - t).toString();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+}
+
+/* ---------- small helper: periodic spawn of new small elements ---------- */
+setInterval(()=>{
+  // occasionally spawn a tiny flower or heart near bottom or side
+  if(Math.random() < 0.5) spawnFloating(Math.random()<0.5?'heart':'flower',{});
+}, 2500);
+
+/* ---------- small keyboard shortcuts for dev */ 
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'c') launchConfettiGlobal();
+  if(e.key === 'h') launchHeartShower();
+});
+
+/* ---------- safety: stop animations when tab hidden ---------- */
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){
+    music.pause();
+  }
+});
+</script>
+</body>
+</html>
